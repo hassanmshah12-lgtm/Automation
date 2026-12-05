@@ -1,0 +1,23 @@
+name: daily-video
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick ffmpeg
+      - run: pip install google-generativeai edge-tts moviepy==1.0.3 requests google-api-python-client google-auth-oauthlib
+      - run: python main.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TEST_MODE: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-video
+          path: out.mp4
